@@ -4,12 +4,19 @@ exports.searchSources = void 0;
 const https_1 = require("firebase-functions/v2/https");
 const genai_1 = require("@google/genai");
 const logger = require("firebase-functions/logger");
+const ALLOWED_ORIGINS = [
+    "https://jamielookthatup.com",
+    "https://www.jamielookthatup.com",
+    "https://jamielookthatup-bc2cc.web.app",
+    "https://jamielookthatup-bc2cc.firebaseapp.com",
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
+];
 /**
  * Searches the web for authoritative sources using Gemini Google Search Grounding
  * and returns structured JSON results.
  */
 exports.searchSources = (0, https_1.onCall)({
-    cors: true,
+    cors: ALLOWED_ORIGINS,
     secrets: ["GEMINI_API_KEY"]
 }, async (request) => {
     const { keywords, query } = request.data;
@@ -83,11 +90,10 @@ exports.searchSources = (0, https_1.onCall)({
         return { results };
     }
     catch (error) {
-        const errorMessage = error instanceof Error ? error.message : "Unknown error";
         logger.error("Gemini Search Grounding Error", error);
         return {
             results: [],
-            error: `Google Search Grounding failed: ${errorMessage}`
+            error: "Google Search Grounding failed"
         };
     }
 });

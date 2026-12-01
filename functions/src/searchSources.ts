@@ -14,13 +14,21 @@ interface SearchResponse {
     error?: string;
 }
 
+const ALLOWED_ORIGINS: (string | RegExp)[] = [
+    "https://jamielookthatup.com",
+    "https://www.jamielookthatup.com",
+    "https://jamielookthatup-bc2cc.web.app",
+    "https://jamielookthatup-bc2cc.firebaseapp.com",
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
+];
+
 /**
  * Searches the web for authoritative sources using Gemini Google Search Grounding
  * and returns structured JSON results.
  */
 export const searchSources = onCall(
     {
-        cors: true,
+        cors: ALLOWED_ORIGINS,
         secrets: ["GEMINI_API_KEY"]
     },
     async (request): Promise<SearchResponse> => {
@@ -110,12 +118,11 @@ export const searchSources = onCall(
 
             return { results };
         } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : "Unknown error";
             logger.error("Gemini Search Grounding Error", error);
 
             return {
                 results: [],
-                error: `Google Search Grounding failed: ${errorMessage}`
+                error: "Google Search Grounding failed"
             };
         }
     }
